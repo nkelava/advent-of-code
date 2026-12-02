@@ -23,9 +23,13 @@ try {
   );
 
   const mostCommonProduct = getProduct(sortedIDsDesc.slice(0, IDS_TO_MULTIPLY));
+  const leastCommonProduct = getProduct(sortedIDsDesc.slice(-IDS_TO_MULTIPLY));
 
   console.log(
     `Product of ${IDS_TO_MULTIPLY} most common IDs is ${mostCommonProduct}.`,
+  );
+  console.log(
+    `Product of ${IDS_TO_MULTIPLY} least common IDs is ${leastCommonProduct}.`,
   );
 } catch (error) {
   console.error(error);
