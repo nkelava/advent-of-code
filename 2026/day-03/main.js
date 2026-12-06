@@ -41,6 +41,7 @@ function countSquares(forestMap, includeRotated) {
 
   return squareCount;
 }
+
 try {
   const input = fs.readFileSync("./input.txt", "utf-8").trim().split("\n");
 
