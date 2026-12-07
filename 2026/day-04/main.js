@@ -40,9 +40,13 @@ try {
     (total, barcode) => total + minInstructions(barcode),
     0,
   );
+  const joinedBarcodeTotal = minInstructions(input.join(""));
 
   console.log(
-    `Total instructions for each barcode separately: ${perBarcodeTotal}`,
+    `Total instructions for each barcode separately: ${perBarcodeTotal}.`,
+  );
+  console.log(
+    `Instructions for the single joined barcode: ${joinedBarcodeTotal}.`,
   );
 } catch (error) {
   console.error(error);
