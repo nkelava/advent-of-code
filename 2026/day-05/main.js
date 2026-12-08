@@ -3,7 +3,10 @@ import fs from "node:fs";
 const MAX_PRESSES = 3;
 
 function parseButton(label) {
-  if (label === "oct") return (screen) => Number(screen.toString(8));
+  if (label === "oct") {
+    return (screen) => Number(screen.toString(8));
+  }
+
   if (label === "bksp") return (screen) => Math.floor(screen / 10);
 
   if (label.includes("->")) {
@@ -34,6 +37,7 @@ try {
   const reachedNumbers = new Set([0]);
 
   let sequences = [[]];
+
   for (let pressCount = 1; pressCount <= MAX_PRESSES; pressCount++) {
     sequences = sequences.flatMap((sequence) =>
       input.map((button) => [...sequence, button]),
