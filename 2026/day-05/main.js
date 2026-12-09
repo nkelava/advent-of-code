@@ -37,10 +37,9 @@ try {
     .map((token) => parseButton(token.slice(1, -1)));
 
   const reachedNumbers = new Set([0]);
-
   let sequences = [[]];
 
-  for (let pressCount = 1; pressCount <= MAX_PRESSES; pressCount++) {
+  for (let pressCount = 1; pressCount <= MAX_PRESSES; ++pressCount) {
     sequences = sequences.flatMap((sequence) =>
       input.map((button) => [...sequence, button]),
     );
