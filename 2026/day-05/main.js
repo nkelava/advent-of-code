@@ -7,7 +7,9 @@ function parseButton(label) {
     return (screen) => Number(screen.toString(8));
   }
 
-  if (label === "bksp") return (screen) => Math.floor(screen / 10);
+  if (label === "bksp") {
+    return (screen) => Math.floor(screen / 10);
+  }
 
   if (label.includes("->")) {
     const [search, replacement] = label.split("->");
@@ -21,7 +23,7 @@ function parseButton(label) {
 
   if (label.startsWith("/")) {
     const divisor = Number(label.slice(1));
-    return (screen) => Math.floor(screen / divisor);
+    return (screen) => Math.floor(screen / (divisor || 1));
   }
 
   return (screen) => Number(String(screen) + label);
