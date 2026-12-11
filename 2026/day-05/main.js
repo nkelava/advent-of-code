@@ -1,62 +1,81 @@
 import fs from "node:fs";
 
 const MAX_PRESSES = 3;
+const SCREEN_LIMIT = 9999;
+const NO_PRESS_LIMIT = Infinity;
+const NO_SCREEN_LIMIT = Infinity;
 
-function parseButton(label) {
+function press(value, button) {
+  const label = button.slice(1, -1);
+
   if (label === "oct") {
-    return (screen) => Number(screen.toString(8));
+    return Number(value.toString(8));
   }
 
   if (label === "bksp") {
-    return (screen) => Math.floor(screen / 10);
+    return Math.floor(value / 10);
   }
 
   if (label.includes("->")) {
-    const [search, replacement] = label.split("->");
-    return (screen) => Number(String(screen).replaceAll(search, replacement));
+    const [from, to] = label.split("->");
+    return Number(String(value).replaceAll(from, to));
   }
 
   if (label.startsWith("*")) {
-    const factor = Number(label.slice(1));
-    return (screen) => screen * factor;
+    return value * Number(label.slice(1));
   }
 
   if (label.startsWith("/")) {
-    const divisor = Number(label.slice(1));
-    return (screen) => Math.floor(screen / (divisor || 1));
+    return Math.floor(value / Number(label.slice(1)));
   }
 
-  return (screen) => Number(String(screen) + label);
+  return Number(String(value) + label);
+}
+
+function sumReachable(buttons, maxPresses, maxValue) {
+  const seen = new Set([0]);
+  let current = [0];
+
+  for (let i = 0; i < maxPresses && current.length > 0; ++i) {
+    const next = [];
+
+    for (const value of current) {
+      for (const button of buttons) {
+        let result = press(value, button);
+
+        if (result > maxValue) {
+          result = value;
+        }
+
+        if (!seen.has(result)) {
+          seen.add(result);
+          next.push(result);
+        }
+      }
+    }
+
+    current = next;
+  }
+
+  let sum = 0;
+
+  for (const value of seen) {
+    sum += value;
+  }
+
+  return sum;
 }
 
 try {
-  const input = fs
-    .readFileSync("input.txt", "utf-8")
-    .trim()
-    .split(/\s+/)
-    .map((token) => parseButton(token.slice(1, -1)));
+  const input = fs.readFileSync("input.txt", "utf-8").trim().split(/\s+/);
 
-  const reachedNumbers = new Set([0]);
-  let sequences = [[]];
+  const limitedPressesSum = sumReachable(input, MAX_PRESSES, NO_SCREEN_LIMIT);
+  const anyPressesSum = sumReachable(input, NO_PRESS_LIMIT, SCREEN_LIMIT);
 
-  for (let pressCount = 1; pressCount <= MAX_PRESSES; ++pressCount) {
-    sequences = sequences.flatMap((sequence) =>
-      input.map((button) => [...sequence, button]),
-    );
-
-    for (const sequence of sequences) {
-      reachedNumbers.add(
-        sequence.reduce((screen, button) => button(screen), 0),
-      );
-    }
-  }
-
-  const sumOfReachedNumbers = [...reachedNumbers].reduce(
-    (sum, number) => sum + number,
-    0,
+  console.log(`Sum with at most ${MAX_PRESSES} presses: ${limitedPressesSum}.`);
+  console.log(
+    `Sum with any number of presses (screen limit ${SCREEN_LIMIT}): ${anyPressesSum}.`,
   );
-
-  console.log(sumOfReachedNumbers);
 } catch (error) {
   console.error(error);
 }
